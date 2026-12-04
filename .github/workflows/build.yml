@@ -33,13 +33,36 @@ jobs:
           path: .devtools-dependencies/customies
           persist-credentials: false
 
-      - name: Set up PHP 8.4 and Composer
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      - name: Check out the Axolotl-PM PHP setup helper
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          php-version: '8.4'
-          extensions: iconv, mbstring, zip, yaml
-          coverage: none
-          tools: composer:2.11.3
+          repository: axolotl-pm/setup-php-action
+          ref: b8c3f9add4f2ad4a5e2624a1112aba899ee8db0e # 1.0.0
+          path: .devtools-dependencies/setup-php-action
+          persist-credentials: false
+
+      - name: Check out DevTools fallback scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: AxolotlBucketLabs/DevTools
+          ref: ced366aefd00f3023100319bb69bc1d650a91ccc # v4.1.3
+          path: .devtools-dependencies/devtools
+          persist-credentials: false
+
+      - name: Set up Axolotl-PM PHP 8.4 and Composer
+        shell: bash
+        env:
+          INPUT_PHP-VERSION: '8.4'
+          INPUT_PM-VERSION-MAJOR: '5'
+          INPUT_INSTALL-PATH: ./.php-bin
+          PHP_VERSION: '8.4'
+          PM_VERSION_MAJOR: '5'
+          INSTALL_PATH: ./.php-bin
+        run: |
+          if node "$GITHUB_WORKSPACE/.devtools-dependencies/setup-php-action/dist/index.js"; then
+            exit 0
+          fi
+          bash .devtools-dependencies/devtools/.github/scripts/setup-axolotl-php-fallback.sh "$PHP_VERSION" "$PM_VERSION_MAJOR" "$INSTALL_PATH"
 
       - name: Build and analyze with DevTools
         id: build
