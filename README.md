@@ -1,27 +1,39 @@
-<h1>SimplySickles<img src="icon.png" height="64" width="64" align="left"></img></h1><br/>
+# SimplySickles
 
-[![Lint](https://poggit.pmmp.io/ci.shield/Taylor-pm-pl/SimplySickles/SimplySickles)](https://poggit.pmmp.io/ci/Taylor-pm-pl/SimplySickles/SimplySickles)
-[![PHPStan](https://github.com/Taylor-pm-pl/SimplySickles/actions/workflows/php.yml/badge.svg)](https://github.com/Taylor-pm-pl/SimplySickles/actions/workflows/php.yml/badge.svg)
-[![Discord](https://img.shields.io/discord/1100650029573738508.svg?label=&logo=discord&logoColor=ffffff&color=7389D8&labelColor=6A7EC2)](https://discord.gg/yAhsgskaGy)
+SimplySickles adds iron, golden, diamond, and netherite sickles to Axolotl-PM. Each sickle harvests a different area of crops and replants the harvested crop.
 
+## Requirements
+
+- Axolotl-PM 5.x. The current build is checked against Axolotl-PM 5.51.3.
+- PHP 8.4 or newer.
+- [Customies](https://github.com/AxolotlBucketLabs/Customies) installed as a plugin.
+- [DevTools](https://github.com/AxolotlBucketLabs/DevTools) 4.1.3 for folder loading and PHAR builds.
+- [ResourcePackManager](https://github.com/AxolotlBucketLabs/ResourcePackManager) 2.1.0 as a shared virion during folder-plugin development.
+
+Customies and SimplySickles both load during `STARTUP`. Keep Customies installed in `plugins/` before starting the server. ResourcePackManager compiles the pack from `resources/SimplySickles/` and unregisters it when the plugin stops.
+
+## Installation
+
+For folder-plugin development, install the `Customies.phar` and `DevTools.phar` files in the server's `plugins/` directory. Install the ResourcePackManager virion in the server's `virions/ResourcePackManager/` directory, then copy this repository to `plugins/SimplySickles/`.
+
+For deployment, build `SimplySickles.phar` with DevTools and install the generated PHAR in `plugins/`. The build shades ResourcePackManager into the plugin PHAR. Customies remains a separate plugin dependency.
 
 ## Crafting recipes
-- Sickles are crafted like this, Image Below. (There is no wooden or stone Sickle.)
-<img align="center" src="./asset/gif/simply-sickles-craft.gif">
 
-## Netherite Sickle Recipe
-- The Netherite Sickle can be crafted like any other Netherite Item, Image Below.
-<img align="center" src="./asset/gif/simply-sickles-netherite.png">
+Iron, golden, and diamond sickles use the same shaped recipe with their matching material. The netherite sickle is crafted by upgrading a diamond sickle with a netherite ingot at the smithing table.
 
-## Features
-- They can be used to harvest multiple crops at once while also replanting them, Video Below.
-<img align="center" src="./asset/gif/simply-sickles-cut.gif">
+## Development
 
-## Statistics
-- The stats of these Sickles are shown in this Image Below.
-<img align="center" src="./asset/gif/simply-sickles-info.png">
+Install the locked development dependencies before running local checks:
 
-## Additional Notes
+```sh
+composer install
+vendor/bin/phpstan analyse --configuration=phpstan.neon.dist --no-progress
+vendor/bin/php-cs-fixer check --config=.php-cs-fixer.php --diff --using-cache=no
+```
 
-- If you found bugs or want to give suggestions, please visit <a href="https://github.com/Taylor-pm-pl/SimplySickles/issues">here</a> or join our Discord server.
-- We accept all contributions! If you want to contribute, please make a pull request in <a href="https://github.com/Taylor-pm-pl/SimplySickles/pulls">here</a>.
+The GitHub Actions workflow checks PHP 8.4, PHPStan at level `max`, the pinned Axolotl-PM 5.51.3 source, the current Customies API, and the standalone PHAR build through DevTools 4.1.3.
+
+## Credits
+
+This project is based on the original SimplySickles plugin by Taylor-pm-pl. The Axolotl-PM port keeps the original sickle behavior and resource-pack assets while replacing the old Customies and libCustomPack integration.

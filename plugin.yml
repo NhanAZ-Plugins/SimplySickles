@@ -1,12 +1,10 @@
 name: SimplySickles
 version: 2.1.0
-api: 5.0.0
+api: [5.0.0]
 main: taylordevs\SimplySickles\SimplySickles
 author: taylordevs
-description: a plugin for PMMP that simply adds sickles
-website: https://aurateam.org
+description: A sickle plugin for Axolotl-PM.
+website: https://github.com/NhanAZ-Plugins/SimplySickles
+load: STARTUP
 depend:
   - Customies
-
-virions:
-  - libCustomPack

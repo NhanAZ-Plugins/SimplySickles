@@ -17,7 +17,11 @@ class Sound {
 				y: $position->getY(),
 				z: $position->getZ(),
 				volume: 1.0,
-				pitch: 1.0
+				pitch: 1.0,
+				loopCount: 0,
+				bypassListenerRangeCheck: false,
+				serverSoundHandle: null,
+				playbackPositionSeconds: null
 			)
 		);
 	}

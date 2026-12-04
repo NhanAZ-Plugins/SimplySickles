@@ -4,27 +4,20 @@ declare(strict_types=1);
 
 namespace taylordevs\SimplySickles\item;
 
-use customiesdevs\customies\item\CreativeInventoryInfo;
-use customiesdevs\customies\item\ItemComponents;
-use customiesdevs\customies\item\ItemComponentsTrait;
 use pocketmine\block\Block;
 use pocketmine\entity\Entity;
 use pocketmine\item\Item;
 use pocketmine\item\ItemIdentifier;
-use pocketmine\item\Tool;
 use pocketmine\math\Vector3;
 use taylordevs\SimplySickles\math\Math;
 use taylordevs\SimplySickles\utils\Utils;
 
-final class Golden_Sickle extends Tool implements ItemComponents, Sickle {
-	use ItemComponentsTrait;
-
+final class Golden_Sickle extends Sickle {
 	private static int $ATTACK_POINTS = 3;
 
 
 	public function __construct(ItemIdentifier $identifier, string $name = "Golden Sickles") {
 		parent::__construct($identifier, $name);
-		$this->initComponent("golden_sickle", new CreativeInventoryInfo(CreativeInventoryInfo::CATEGORY_ITEMS, CreativeInventoryInfo::NONE));
 	}
 
 
@@ -37,10 +30,6 @@ final class Golden_Sickle extends Tool implements ItemComponents, Sickle {
 	}
 
 	public function getAttackPoints() : int {
-		return self::$ATTACK_POINTS;
-	}
-
-	public function getDamage() : int {
 		return self::$ATTACK_POINTS;
 	}
 

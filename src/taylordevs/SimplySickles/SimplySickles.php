@@ -4,44 +4,68 @@ declare(strict_types=1);
 
 namespace taylordevs\SimplySickles;
 
-use customiesdevs\customies\item\CustomiesItemFactory;
-use libCustomPack\libCustomPack;
+use AxolotlBucketLabs\Customies\Customies;
+use AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\Item\ItemComponents;
+use AxolotlBucketLabs\Customies\Item\ItemDefinition;
+use AxolotlBucketLabs\ResourcePackManager\ResourcePackManager;
+use LogicException;
 use pocketmine\crafting\ExactRecipeIngredient;
 use pocketmine\crafting\ShapedRecipe;
 use pocketmine\crafting\ShapelessRecipe;
 use pocketmine\crafting\ShapelessRecipeType;
+use pocketmine\inventory\CreativeCategory;
+use pocketmine\item\Item;
+use pocketmine\item\ItemIdentifier;
 use pocketmine\item\StringToItemParser;
 use pocketmine\item\VanillaItems;
+use pocketmine\plugin\DisablePluginException;
 use pocketmine\plugin\PluginBase;
-use pocketmine\resourcepacks\ResourcePack;
+use pocketmine\plugin\PluginException;
 use taylordevs\SimplySickles\item\Diamond_Sickle;
 use taylordevs\SimplySickles\item\Golden_Sickle;
 use taylordevs\SimplySickles\item\Iron_Sickle;
 use taylordevs\SimplySickles\item\Netherite_Sickle;
+use taylordevs\SimplySickles\item\Sickle;
 use taylordevs\SimplySickles\listener\EventListener;
 
-use function mb_strtolower;
-use function str_replace;
-use function ucwords;
-
 class SimplySickles extends PluginBase {
-	private static ?ResourcePack $pack;
+	private const ITEM_NAMESPACE = "simplysickles";
+	private const RESOURCE_PACK_FOLDER = "SimplySickles";
+
+	private const ITEM_NAMES = [
+		"iron_sickle" => "Iron Sickle",
+		"golden_sickle" => "Golden Sickle",
+		"diamond_sickle" => "Diamond Sickle",
+		"netherite_sickle" => "Netherite Sickle",
+	];
 
 	protected function onEnable() : void {
-		libCustomPack::registerResourcePack(self::$pack = libCustomPack::generatePackFromResources($this));
-		$this->getServer()->getPluginManager()->registerEvents(new EventListener(), $this);
+		if (!ResourcePackManager::compileAndRegister($this, self::RESOURCE_PACK_FOLDER)) {
+			throw new DisablePluginException();
+		}
 
-		$itemFactory = CustomiesItemFactory::getInstance();
-		$namespace = mb_strtolower($this->getName() . ":");
-		foreach ([
-			"iron_sickle" => Iron_Sickle::class,
-			"golden_sickle" => Golden_Sickle::class,
-			"diamond_sickle" => Diamond_Sickle::class,
-			"netherite_sickle" => Netherite_Sickle::class
-		] as $name => $class) {
-			$itemFactory->registerItem($class, $namespace . $name, ucwords(str_replace('_', ' ', $name)));
-			$itemInstance = $itemFactory->get($namespace . $name);
-			StringToItemParser::getInstance()->register($name, static fn (string $input) => $itemInstance);
+		$customies = $this->getServer()->getPluginManager()->getPlugin("Customies");
+		if (!$customies instanceof Customies) {
+			throw new PluginException("SimplySickles requires the Customies plugin");
+		}
+
+		$itemRegistry = $customies->getItems();
+		/** @var array<string, Item> $items */
+		$items = [];
+		foreach (self::ITEM_NAMES as $name => $displayName) {
+			$identifier = self::ITEM_NAMESPACE . ":" . $name;
+			$itemRegistry->register(new ItemDefinition(
+				identifier: $identifier,
+				factory: static fn(int $typeId) : Sickle => self::createItem($name, $typeId, $displayName),
+				components: static fn(Sickle $item) : ItemComponents => ItemComponents::forTool($item)
+					->icon($identifier)
+					->handEquipped(),
+				creativeInfo: new CreativeInventoryInfo(CreativeCategory::ITEMS),
+			));
+			$registeredItem = $itemRegistry->get($identifier);
+			$items[$name] = $registeredItem;
+			StringToItemParser::getInstance()->register($name, static fn(string $input) : Item => clone $registeredItem);
 		}
 
 		$craftManager = $this->getServer()->getCraftingManager();
@@ -61,25 +85,34 @@ class SimplySickles extends PluginBase {
 					'C' => new ExactRecipeIngredient(VanillaItems::STICK())
 				],
 				[
-					'A' => $itemFactory->get($namespace . $name)
+					$items[$name]
 				]
 			));
 		}
 		$craftManager->registerShapelessRecipe(new ShapelessRecipe(
 			[
-				new ExactRecipeIngredient($itemFactory->get($namespace . "diamond_sickle")),
+				new ExactRecipeIngredient($items["diamond_sickle"]),
 				new ExactRecipeIngredient(VanillaItems::NETHERITE_INGOT())
 			],
 			[
-				$itemFactory->get($namespace . "netherite_sickle")
+				$items["netherite_sickle"]
 			],
 			ShapelessRecipeType::SMITHING()
 		));
+		$this->getServer()->getPluginManager()->registerEvents(new EventListener(), $this);
 	}
 
 	protected function onDisable() : void {
-		if (self::$pack instanceof ResourcePack) {
-			libCustomPack::unregisterResourcePack(self::$pack);
-		}
+		ResourcePackManager::unregister($this);
+	}
+
+	private static function createItem(string $name, int $typeId, string $displayName) : Sickle {
+		return match ($name) {
+			"iron_sickle" => new Iron_Sickle(new ItemIdentifier($typeId), $displayName),
+			"golden_sickle" => new Golden_Sickle(new ItemIdentifier($typeId), $displayName),
+			"diamond_sickle" => new Diamond_Sickle(new ItemIdentifier($typeId), $displayName),
+			"netherite_sickle" => new Netherite_Sickle(new ItemIdentifier($typeId), $displayName),
+			default => throw new LogicException("Unknown SimplySickles item: " . $name),
+		};
 	}
 }
